@@ -1,0 +1,68 @@
+plugins {
+    id 'java-library'
+    id 'io.spring.dependency-management' version '1.1.7'
+}
+
+group = 'io.cloudbytes'
+version = '0.0.1-SNAPSHOT'
+description = 'Cloud storage integration library'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+
+configurations {
+    compileOnly {
+        extendsFrom annotationProcessor
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+ext {
+    set('springCloudGcpVersion', "7.3.1")
+    set('springCloudVersion', "2025.0.0")
+    set('awsSdkVersion', "2.25.42")
+    set('azureStorageVersion', "12.27.0")
+}
+
+dependencies {
+    // ✅ GCP Storage (Spring Cloud GCP)
+    api 'com.google.cloud:spring-cloud-gcp-starter-storage'
+
+    // ✅ AWS SDK v2 - S3
+    api "software.amazon.awssdk:s3:${awsSdkVersion}"
+
+    // ✅ Azure Blob Storage SDK (Spring Boot compatible starter)
+//    api'com.azure.spring:azure-spring-boot-starter-storage'
+    api "com.azure:azure-storage-blob:${azureStorageVersion}"
+
+    // ✅ Spring Boot Configuration binding
+    api 'org.springframework.boot:spring-boot-autoconfigure'
+
+    annotationProcessor 'org.springframework.boot:spring-boot-configuration-processor:3.2.5'
+
+    // ✅ Lombok (compile-only)
+    compileOnly 'org.projectlombok:lombok:1.18.30'
+    annotationProcessor 'org.projectlombok:lombok:1.18.30'
+
+    // ✅ Testing
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+dependencyManagement {
+    imports {
+        mavenBom "com.google.cloud:spring-cloud-gcp-dependencies:${springCloudGcpVersion}"
+        mavenBom "org.springframework.cloud:spring-cloud-dependencies:${springCloudVersion}"
+
+    }
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
+}
