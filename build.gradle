@@ -44,6 +44,9 @@ dependencies {
     // ✅ Spring Boot Configuration binding
     api 'org.springframework.boot:spring-boot-autoconfigure'
 
+    // ✅ Spring Web (for MultipartFile)
+    api 'org.springframework.boot:spring-boot-starter-web:3.2.5'
+
     annotationProcessor 'org.springframework.boot:spring-boot-configuration-processor:3.2.5'
 
     // ✅ Lombok (compile-only)

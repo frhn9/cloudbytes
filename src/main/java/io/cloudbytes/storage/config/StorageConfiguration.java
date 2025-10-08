@@ -46,16 +46,16 @@ public class StorageConfiguration {
                 .credentialsProvider(EnvironmentVariableCredentialsProvider.create())
                 .build();
 
-        return new AwsS3StorageService(client);
+        return new AwsS3StorageService(client, awsProps.getBucketName(), awsProps.getKeyPrefix());
     }
 
     @Bean
     @ConditionalOnProperty(prefix = "storage.gcs", name = "project-id")
-    public GcsStorageService gcsStorageService() {
+    public GcsStorageService gcsStorageService(GcsStorageProperties gcsPops) {
         log.info("GCS Storage Service bean created.");
         Storage storage = StorageOptions.getDefaultInstance().getService();
 
-        return new GcsStorageService(storage);
+        return new GcsStorageService(storage, gcsPops.getBucketName());
     }
 
     @Bean
