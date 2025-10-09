@@ -31,20 +31,14 @@ ext {
 }
 
 dependencies {
-    // ✅ GCP Storage (Spring Cloud GCP)
     api 'com.google.cloud:spring-cloud-gcp-starter-storage'
 
-    // ✅ AWS SDK v2 - S3
     api "software.amazon.awssdk:s3:${awsSdkVersion}"
 
-    // ✅ Azure Blob Storage SDK (Spring Boot compatible starter)
-//    api'com.azure.spring:azure-spring-boot-starter-storage'
     api "com.azure:azure-storage-blob:${azureStorageVersion}"
 
-    // ✅ Spring Boot Configuration binding
     api 'org.springframework.boot:spring-boot-autoconfigure'
 
-    // ✅ Spring Web (for MultipartFile)
     api 'org.springframework.boot:spring-boot-starter-web:3.2.5'
 
     annotationProcessor 'org.springframework.boot:spring-boot-configuration-processor:3.2.5'

@@ -1,5 +1,6 @@
 package io.cloudbytes.storage.service.impl;
 
+import io.cloudbytes.storage.dto.UploadResponse;
 import io.cloudbytes.storage.enums.Platform;
 import io.cloudbytes.storage.service.StorageService;
 import lombok.RequiredArgsConstructor;
@@ -9,10 +10,12 @@ import org.springframework.web.multipart.MultipartFile;
 import software.amazon.awssdk.core.sync.RequestBody;
 import software.amazon.awssdk.services.s3.S3Client;
 import software.amazon.awssdk.services.s3.model.PutObjectRequest;
+import software.amazon.awssdk.services.s3.model.PutObjectResponse;
 
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
+import java.time.Instant;
 
 @Slf4j
 @Service
@@ -24,33 +27,61 @@ public class AwsS3StorageService implements StorageService {
     private final String keyPrefix;
 
     @Override
-    public void upload(MultipartFile file) {
+    public UploadResponse upload(MultipartFile file) {
         try {
-            InputStream inputStream = file.getInputStream();
-            try (inputStream) {
-                String key = keyPrefix + file.getOriginalFilename();
-                PutObjectRequest request = PutObjectRequest.builder()
-                        .bucket(bucketName)
-                        .key(key)
-                        .build();
-                client.putObject(request, RequestBody.fromInputStream(inputStream, file.getSize()));
-                log.info("File uploaded successfully to bucket: {}, key: {}", bucketName, key);
-            }
+            String key = keyPrefix + file.getOriginalFilename();
+            PutObjectRequest request = PutObjectRequest.builder()
+                    .bucket(bucketName)
+                    .key(key)
+                    .build();
+            PutObjectResponse response = client.putObject(request, RequestBody.fromInputStream(file.getInputStream(), file.getSize()));
+
+            String fileUrl = client.utilities().getUrl(builder -> builder.bucket(bucketName).key(key)).toString();
+
+            return UploadResponse.builder()
+                    .success(true)
+                    .platform(Platform.AWS_S3.name())
+                    .timestamp(System.currentTimeMillis())
+                    .fileName(file.getOriginalFilename())
+                    .fileUrl(fileUrl)
+                    .filePath(key)
+                    .fileSize(file.getSize())
+                    .contentType(file.getContentType())
+                    .uploadTime(Instant.now())
+                    .eTag(response.eTag())
+                    .versionId(response.versionId())
+                    .build();
         } catch (IOException e) {
-            log.error("Error uploading file to S3", e);
-            throw new RuntimeException("Failed to upload file to S3", e);
+            log.error("Error uploading file to AWS S3", e);
+            throw new RuntimeException("Failed to upload file to AWS S3", e);
         }
     }
 
     @Override
-    public void upload(File file) {
+    public UploadResponse upload(File file) {
         String key = keyPrefix + file.getName();
         PutObjectRequest request = PutObjectRequest.builder()
                 .bucket(bucketName)
                 .key(key)
                 .build();
-        client.putObject(request, RequestBody.fromFile(file));
-        log.info("File uploaded successfully to bucket: {}, key: {}", bucketName, key);
+        PutObjectResponse response = client.putObject(request, RequestBody.fromFile(file));
+
+        // Generate URL for the uploaded file
+        String fileUrl = client.utilities().getUrl(builder -> builder.bucket(bucketName).key(key)).toString();
+
+        return UploadResponse.builder()
+                .success(true)
+                .platform(Platform.AWS_S3.name())
+                .timestamp(System.currentTimeMillis())
+                .fileName(file.getName())
+                .fileUrl(fileUrl)
+                .filePath(key)
+                .fileSize(file.length())
+                .contentType("application/octet-stream")
+                .uploadTime(Instant.now())
+                .eTag(response.eTag())
+                .versionId(response.versionId())
+                .build();
     }
 
     @Override

@@ -1,5 +1,6 @@
 package io.cloudbytes.storage.service;
 
+import io.cloudbytes.storage.dto.UploadResponse;
 import io.cloudbytes.storage.enums.Platform;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -8,9 +9,9 @@ import java.io.InputStream;
 
 public interface StorageService {
 
-    void upload(MultipartFile file);
+    UploadResponse upload(MultipartFile file);
 
-    void upload(File file);
+    UploadResponse upload(File file);
 
     void delete(String bucketName, String key);
 
